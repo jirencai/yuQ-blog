@@ -16,3 +16,4 @@
 
 - Commit without running test
 - Remove feature flags without searching all call sites
+- Edit or remove any posts

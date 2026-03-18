@@ -21,6 +21,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: buildAbsoluteUrl("/about"),
       lastModified: now
+    },
+    {
+      url: buildAbsoluteUrl("/daily"),
+      lastModified: now
+    },
+    {
+      url: buildAbsoluteUrl("/friends"),
+      lastModified: now
+    },
+    {
+      url: buildAbsoluteUrl("/portal"),
+      lastModified: now
     }
   ];
 
