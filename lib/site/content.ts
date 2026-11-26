@@ -52,8 +52,7 @@ export const dailyItems: DailyItem[] = [
     id: "2026-03-17-writing",
     date: "2026-03-17",
     title: "整理写作流程检查清单",
-    summary: "补齐发布前检查项，把封面、标签、摘要写入固定模板。",
-    href: "/blog/publishing-checklist"
+    summary: "补齐发布前检查项，把封面、标签、摘要写入固定模板。"
   },
   {
     id: "2026-03-16-reading",

@@ -318,6 +318,22 @@ a {
     border-radius: 10px;
   }
 
+  /* Long formulas scroll sideways on narrow screens instead of overflowing the page. */
+  .article-body .math-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.2em 0;
+    letter-spacing: 0;
+  }
+
+  .article-body .math-display .katex-display {
+    margin: 0;
+  }
+
+  .article-body .katex {
+    letter-spacing: 0;
+  }
+
   .article-body figcaption {
     padding-top: 0.6em;
     color: var(--muted);

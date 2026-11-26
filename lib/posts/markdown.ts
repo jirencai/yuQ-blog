@@ -5,7 +5,8 @@ export type ArticleBlock =
   | { type: "ordered-list"; items: string[] }
   | { type: "blockquote"; lines: string[] }
   | { type: "image"; src: string; alt: string; title?: string }
-  | { type: "code"; language: string; code: string };
+  | { type: "code"; language: string; code: string }
+  | { type: "math"; tex: string };
 
 export type TocEntry = {
   id: string;
@@ -30,6 +31,10 @@ function isUnorderedListLine(line: string): boolean {
   return /^-\s+/.test(line);
 }
 
+function isMathFenceLine(line: string): boolean {
+  return line.startsWith("$$");
+}
+
 function stripListPrefix(line: string): string {
   return line.replace(/^(-|\d+\.)\s+/, "").trim();
 }
@@ -37,6 +42,8 @@ function stripListPrefix(line: string): string {
 function extractWords(text: string): string[] {
   return text
     .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\$\$[\s\S]*?\$\$/g, " ")
+    .replace(/\$[^$\n]+\$/g, " ")
     .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
     .replace(/`[^`]*`/g, " ")
     .replace(/[#>*_\-\[\]\(\)]/g, " ")
@@ -103,6 +110,33 @@ export function parseArticleBlocks(content: string): ArticleBlock[] {
         language: language || "text",
         code: codeLines.join("\n").trimEnd()
       });
+      continue;
+    }
+
+    // Display math: `$$...$$` on one line, or opened and closed by `$$` across lines.
+    if (isMathFenceLine(line)) {
+      const closesOnSameLine = line.length > 4 && line.endsWith("$$");
+      const texLines: string[] = [closesOnSameLine ? line.slice(2, -2) : line.slice(2)];
+      index += 1;
+
+      if (!closesOnSameLine) {
+        while (index < lines.length) {
+          const mathLine = lines[index].trim();
+          index += 1;
+
+          if (mathLine.endsWith("$$")) {
+            texLines.push(mathLine.slice(0, -2));
+            break;
+          }
+
+          texLines.push(mathLine);
+        }
+      }
+
+      const tex = texLines.join("\n").trim();
+      if (tex) {
+        blocks.push({ type: "math", tex });
+      }
       continue;
     }
 
@@ -188,6 +222,7 @@ export function parseArticleBlocks(content: string): ArticleBlock[] {
       if (
         !paragraphLine ||
         paragraphLine.startsWith("```") ||
+        isMathFenceLine(paragraphLine) ||
         parseImageLine(paragraphLine) !== null ||
         paragraphLine.startsWith(">") ||
         isUnorderedListLine(paragraphLine) ||

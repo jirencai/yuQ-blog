@@ -1,6 +1,18 @@
+import "katex/dist/katex.min.css";
+import katex from "katex";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { parseArticleBlocks } from "@/lib/posts/markdown";
+
+// Rendered on the server, so readers get plain HTML + CSS and no math JS.
+// Invalid TeX shows up as red source text instead of failing the build.
+function renderMath(tex: string, displayMode: boolean): string {
+  return katex.renderToString(tex, {
+    displayMode,
+    throwOnError: false,
+    strict: "ignore"
+  });
+}
 
 type PostContentProps = {
   content: string;
@@ -10,7 +22,9 @@ type PostContentProps = {
 // that depend on siblings, like a heading's following block, can apply.
 function renderInlineText(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const inlinePattern = /(`[^`]+`)|(\[([^\]]+)\]\(([^)]+)\))|(\*\*([^*]+)\*\*)|(\*([^*]+)\*)/g;
+  // Inline math `$...$` must not start or end with a space, so prices like "$5 or $10" stay text.
+  const inlinePattern =
+    /(`[^`]+`)|(\[([^\]]+)\]\(([^)]+)\))|(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(\$(?!\s)([^$\n]+?)(?<!\s)\$)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null = inlinePattern.exec(text);
 
@@ -43,6 +57,13 @@ function renderInlineText(text: string): ReactNode[] {
         <em key={`em-${match.index}`} className="italic">
           {match[8]}
         </em>
+      );
+    } else if (match[9]) {
+      nodes.push(
+        <span
+          dangerouslySetInnerHTML={{ __html: renderMath(match[10], false) }}
+          key={`math-${match.index}`}
+        />
       );
     }
 
@@ -113,6 +134,16 @@ export function PostContent({ content }: PostContentProps) {
               />
               {block.title ? <figcaption>{block.title}</figcaption> : null}
             </figure>
+          );
+        }
+
+        if (block.type === "math") {
+          return (
+            <div
+              className="math-display"
+              dangerouslySetInnerHTML={{ __html: renderMath(block.tex, true) }}
+              key={`math-${index}`}
+            />
           );
         }
 
