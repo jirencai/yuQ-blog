@@ -8,7 +8,13 @@ const config: Config = {
   ],
   darkMode: "class",
   theme: {
-    extend: {}
+    extend: {
+      screens: {
+        // Width at which the TOC rail fits in the right margin beside the
+        // centred 720px reading column: (1300 - 720) / 2 >= 240 + 32 + gutter.
+        toc: "1300px"
+      }
+    }
   },
   plugins: []
 };

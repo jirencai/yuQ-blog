@@ -2,37 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Paper and ink, in three layers: the paper ground (--bg), cards lifted off it
+ * with a soft warm shadow (--surface), and tinted inset blocks (--panel and the
+ * *-soft tints). Umber is the main accent, sage the secondary one.
+ */
 :root {
   color-scheme: light;
-  --bg: #f7f7f4;
-  --panel: #ffffff;
-  --text: #17202f;
-  --muted: #4c5a70;
-  --border: #d7dde6;
-  --accent: #0b6fa4;
-  --accent-soft: #d8ecfb;
-  --shadow: 0 18px 38px -24px rgba(15, 23, 42, 0.4);
+  --bg: #f3eee4;
+  --surface: #fffdf9;
+  --panel: #f7f2e9;
+  --text: #2f2a24;
+  --muted: #7d7366;
+  --border: #e7e0d3;
+  --accent: #9a6240;
+  --accent-soft: rgba(154, 98, 64, 0.1);
+  --sage: #667a57;
+  --sage-soft: rgba(102, 122, 87, 0.12);
+  --link: #9a6240;
+  --shadow-soft: 0 1px 2px rgba(74, 56, 36, 0.05), 0 10px 28px -14px rgba(74, 56, 36, 0.22);
+  --shadow-lift: 0 2px 4px rgba(74, 56, 36, 0.06), 0 18px 38px -16px rgba(74, 56, 36, 0.32);
+  --code-bg: rgba(60, 45, 30, 0.07);
+  --code-block-bg: #f5f0e6;
+  --code-block-text: #3b342c;
+  --quote-text: #6e6658;
+  --quote-bar: #d3c7b3;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #040912;
-  --panel: #0f1a2c;
-  --text: #dce6f3;
-  --muted: #9db2cb;
-  --border: #26354c;
-  --accent: #63c6ff;
-  --accent-soft: rgba(99, 198, 255, 0.2);
-  --shadow: 0 20px 50px -30px rgba(2, 8, 20, 0.9);
+  --bg: #1b1916;
+  --surface: #25221e;
+  --panel: #2c2824;
+  --text: #ebe4d8;
+  --muted: #a59b8d;
+  --border: #39342d;
+  --accent: #d8a776;
+  --accent-soft: rgba(216, 167, 118, 0.14);
+  --sage: #a6ba92;
+  --sage-soft: rgba(166, 186, 146, 0.14);
+  --link: #ddb38a;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 18px 38px -16px rgba(0, 0, 0, 0.7);
+  --code-bg: rgba(235, 228, 216, 0.1);
+  --code-block-bg: #1f1d1a;
+  --code-block-text: #e3dccf;
+  --quote-text: #b3a998;
+  --quote-bar: #4f483e;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
-  @apply antialiased;
   color: var(--text);
   background-color: var(--bg);
+  /* Two faint warm washes at the top, like light falling on paper. */
   background-image:
-    radial-gradient(circle at 10% -4%, rgba(11, 111, 164, 0.18), transparent 44%),
-    radial-gradient(circle at 92% 3%, rgba(15, 23, 42, 0.08), transparent 39%);
+    radial-gradient(1100px 480px at 8% -8%, rgba(192, 138, 74, 0.1), transparent 62%),
+    radial-gradient(900px 420px at 100% -4%, rgba(102, 122, 87, 0.08), transparent 60%);
+  background-repeat: no-repeat;
+  font-family: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  letter-spacing: 0.02em;
+  @apply antialiased;
 }
 
 main {
@@ -40,66 +79,256 @@ main {
 }
 
 a {
-  color: var(--accent);
-  @apply underline-offset-4 transition hover:underline;
+  color: var(--link);
+  text-decoration: none;
+  transition: color 0.15s ease, opacity 0.15s ease;
 }
 
 ::selection {
-  @apply bg-sky-200 text-slate-900 dark:bg-sky-700 dark:text-slate-100;
+  background-color: rgba(154, 98, 64, 0.18);
+  color: inherit;
 }
 
 @layer components {
-  .page-panel {
-    background: var(--panel);
+  /* A sheet of paper lifted off the ground. */
+  .card {
+    background: var(--surface);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow);
+    box-shadow: var(--shadow-soft);
+    @apply rounded-2xl;
+  }
+
+  .card-hover {
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .card-hover:hover {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    box-shadow: var(--shadow-lift);
+  }
+
+  /*
+   * Lets a card reach a little past the 720px text column on wider screens.
+   * The tablet step stays inside the 24px page gutter; phones are unchanged.
+   */
+  .wide-bleed {
+    @apply md:-mx-3 lg:-mx-12;
+  }
+
+  .page-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-soft);
     @apply rounded-2xl p-5 sm:p-7;
   }
 
   .section-title {
-    @apply text-3xl font-bold tracking-tight sm:text-4xl;
     color: var(--text);
+    @apply text-[30px] font-bold leading-snug sm:text-[34px];
   }
 
   .section-subtitle {
     color: var(--muted);
-    @apply max-w-2xl text-base leading-8;
+    @apply max-w-2xl text-base leading-8 sm:text-[17px];
   }
 
+  .muted {
+    color: var(--muted);
+  }
+
+  .chip {
+    background: var(--sage-soft);
+    color: var(--sage);
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs leading-5;
+  }
+
+  /* A quiet outlined button; most calls to action are plain text links. */
   .brand-button {
     border: 1px solid var(--border);
+    background: var(--surface);
     color: var(--text);
-    @apply inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium no-underline transition duration-200;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(148, 163, 184, 0.07));
+    @apply inline-flex items-center justify-center rounded-full px-4 py-1.5 text-sm no-underline transition-colors duration-200;
   }
 
   .brand-button:hover {
-    background: var(--accent-soft);
     border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* A text link with an arrow, for "see all" style actions. */
+  .quiet-link {
+    color: var(--muted);
+    @apply text-sm no-underline transition-colors;
+  }
+
+  .quiet-link:hover {
+    color: var(--accent);
   }
 
   .kicker {
-    color: var(--accent);
-    @apply text-xs font-semibold uppercase tracking-[0.18em];
-  }
-
-  .hero-panel {
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    background:
-      linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(216, 236, 251, 0.46)),
-      radial-gradient(circle at 88% 20%, rgba(11, 111, 164, 0.17), transparent 38%);
-    @apply relative overflow-hidden rounded-[1.6rem] p-6 sm:p-8;
-  }
-
-  .dark .hero-panel {
-    background:
-      linear-gradient(150deg, rgba(15, 26, 44, 0.92), rgba(15, 26, 44, 0.72)),
-      radial-gradient(circle at 88% 20%, rgba(99, 198, 255, 0.2), transparent 38%);
+    color: var(--sage);
+    @apply text-sm tracking-[0.14em];
   }
 
   .ink-divider {
-    background: linear-gradient(90deg, var(--accent), transparent);
-    @apply h-px w-28;
+    background: var(--accent);
+    opacity: 0.45;
+    @apply h-[3px] w-10 rounded-full;
+  }
+
+  /*
+   * Article reading typography. One type ladder at every width
+   * (30 title / 24 h2 / 20 h3 / 17 body / 14 meta), and a heading sits close
+   * to its own text and far from the text above it.
+   */
+  .article-body {
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.85;
+    letter-spacing: 0.03em;
+    overflow-wrap: break-word;
+    text-autospace: ideograph-alpha ideograph-numeric;
+  }
+
+  .article-body > * {
+    margin: 1.15em 0;
+  }
+
+  .article-body > :first-child {
+    margin-top: 0;
+  }
+
+  .article-body > :last-child {
+    margin-bottom: 0;
+  }
+
+  .article-body > :is(h1, h2, h3) {
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: 0.02em;
+    scroll-margin-top: 6rem;
+  }
+
+  .article-body > h1 {
+    font-size: 26px;
+    margin: 1.4em 0 0.4em;
+  }
+
+  .article-body > h2 {
+    font-size: 24px;
+    margin: 1.6em 0 0.45em;
+  }
+
+  .article-body > h3 {
+    font-size: 20px;
+    margin: 1.4em 0 0.4em;
+  }
+
+  /* The block right under a heading belongs to it. */
+  .article-body > :is(h1, h2, h3) + :not(h1, h2, h3) {
+    margin-top: 0;
+  }
+
+  .article-body a {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--link) 35%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .article-body a:hover {
+    text-decoration-color: var(--link);
+  }
+
+  .article-body strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .article-body ul {
+    list-style: disc;
+    padding-left: 1.5em;
+  }
+
+  .article-body ol {
+    list-style: decimal;
+    padding-left: 1.75em;
+  }
+
+  .article-body li {
+    margin: 0.4em 0;
+  }
+
+  .article-body li::marker {
+    color: var(--sage);
+  }
+
+  /* Muted text on a soft tint, with a thin bar that starts and stops with the text. */
+  .article-body blockquote {
+    position: relative;
+    padding: 0.7em 1em 0.7em 1.3em;
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--quote-text);
+    font-size: 16px;
+  }
+
+  .article-body blockquote::before {
+    content: "";
+    position: absolute;
+    top: 1.05em;
+    bottom: 1.05em;
+    left: 0.6em;
+    width: 3px;
+    border-radius: 1.5px;
+    background: var(--quote-bar);
+  }
+
+  .article-body blockquote p {
+    margin: 0.2em 0;
+  }
+
+  .article-body :not(pre) > code {
+    margin: 0 2px;
+    padding: 0.12em 0.38em;
+    border-radius: 4px;
+    background-color: var(--code-bg);
+    font-size: 0.88em;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .article-body pre {
+    overflow-x: auto;
+    padding: 1em 1.25em;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--code-block-bg);
+    color: var(--code-block-text);
+    font-size: 14px;
+    line-height: 1.65;
+    letter-spacing: 0;
+  }
+
+  .article-body img {
+    border-radius: 10px;
+  }
+
+  .article-body figcaption {
+    padding-top: 0.6em;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
+    .article-body > h1 {
+      font-size: 30px;
+    }
   }
 }

@@ -25,25 +25,33 @@ function groupPortalLinks(links: PortalLink[]): PortalGroup[] {
   return Array.from(grouped.entries()).map(([name, items]) => ({ name, items }));
 }
 
+const portalCardClass =
+  "card card-hover group block h-full p-5 no-underline";
+
+function PortalCardBody({ link }: { link: PortalLink }) {
+  return (
+    <>
+      <p className="text-base font-semibold text-[color:var(--text)] transition-colors group-hover:text-[color:var(--accent)]">
+        {link.name}
+        {link.kind === "external" ? <span className="ml-1 text-xs text-[color:var(--muted)]">↗</span> : null}
+      </p>
+      {link.description ? <p className="mt-1.5 text-sm leading-6 text-[color:var(--muted)]">{link.description}</p> : null}
+    </>
+  );
+}
+
 function PortalCard({ link }: { link: PortalLink }) {
   if (link.kind === "internal") {
     return (
-      <Link className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 no-underline shadow-sm transition hover:border-sky-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/95 dark:hover:border-sky-600" href={link.url}>
-        <p className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">{link.name}</p>
-        {link.description ? <p className="mt-2 text-sm leading-7 text-slate-700 dark:text-slate-300">{link.description}</p> : null}
+      <Link className={portalCardClass} href={link.url}>
+        <PortalCardBody link={link} />
       </Link>
     );
   }
 
   return (
-    <a
-      className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 no-underline shadow-sm transition hover:border-sky-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/95 dark:hover:border-sky-600"
-      href={link.url}
-      rel="noreferrer noopener"
-      target="_blank"
-    >
-      <p className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-100">{link.name}</p>
-      {link.description ? <p className="mt-2 text-sm leading-7 text-slate-700 dark:text-slate-300">{link.description}</p> : null}
+    <a className={portalCardClass} href={link.url} rel="noreferrer noopener" target="_blank">
+      <PortalCardBody link={link} />
     </a>
   );
 }
@@ -56,11 +64,11 @@ export function PortalGrid({ links, emptyText }: PortalGridProps) {
   const groups = groupPortalLinks(links);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {groups.map((group) => (
-        <section key={group.name} className="space-y-3">
-          <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">{group.name}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <section key={group.name} className="space-y-4">
+          <h2 className="kicker">{group.name}</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
             {group.items.map((link) => (
               <PortalCard key={link.id} link={link} />
             ))}

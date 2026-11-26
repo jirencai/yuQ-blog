@@ -1,43 +1,23 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { PostMeta } from "@/lib/posts/types";
+import { formatShortDate } from "@/lib/site/date";
 
 type PostCardProps = {
   post: PostMeta;
 };
 
+// One row per post, every row the same height: a one-line title, then two
+// lines of "【2026-3-17】summary" (two lines are reserved even when shorter).
 export function PostCard({ post }: PostCardProps) {
   return (
-    <li className="group overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/95 dark:hover:border-sky-700">
-      {post.coverImage ? (
-        <Link className="block" href={`/blog/${post.slug}`}>
-          <Image
-            alt={post.coverAlt ?? `${post.title} cover`}
-            className="h-44 w-full border-b border-slate-200/80 object-cover transition duration-300 group-hover:scale-[1.01] dark:border-slate-800/80 sm:h-48"
-            height={720}
-            loading="lazy"
-            src={post.coverImage}
-            unoptimized
-            width={1280}
-          />
-        </Link>
-      ) : null}
-      <div className="p-5 sm:p-6">
-      <h2 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-        <Link className="no-underline" href={`/blog/${post.slug}`}>
-          {post.title}
-        </Link>
-      </h2>
-      {post.summary ? <p className="mt-2 leading-7 text-slate-700 dark:text-slate-300">{post.summary}</p> : null}
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-        <p className="font-medium">{post.date}</p>
-        {post.tags.slice(0, 3).map((tag) => (
-          <span key={tag} className="rounded-full border border-slate-300 bg-slate-50 px-2.5 py-0.5 text-xs dark:border-slate-700 dark:bg-slate-900">
-            {tag}
-          </span>
-        ))}
-      </div>
-      </div>
-    </li>
+    <Link className="group block rounded-xl px-4 py-4 no-underline transition-colors hover:bg-[color:var(--panel)] sm:px-5 sm:py-5" href={`/blog/${post.slug}`}>
+      <span className="block truncate text-[21px] font-bold leading-8 text-[color:var(--text)] transition-colors group-hover:text-[color:var(--accent)] sm:text-[22px]">
+        {post.title}
+      </span>
+      <span className="mt-1.5 line-clamp-2 min-h-12 text-[15px] leading-6 text-[color:var(--muted)]">
+        <time dateTime={post.date}>【{formatShortDate(post.date)}】</time>
+        {post.summary}
+      </span>
+    </Link>
   );
 }

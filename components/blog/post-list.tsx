@@ -1,20 +1,25 @@
 import type { PostMeta } from "@/lib/posts/types";
 import { PostCard } from "@/components/blog/post-card";
+import { EmptyState } from "@/components/site/empty-state";
 
 type PostListProps = {
   posts: PostMeta[];
   emptyText?: string;
 };
 
-export function PostList({ posts, emptyText = "No posts yet." }: PostListProps) {
+// One card holding equal-height rows, separated by spacing alone; a row picks
+// up a soft rounded tint under the pointer.
+export function PostList({ posts, emptyText = "还没有文章。" }: PostListProps) {
   if (posts.length === 0) {
-    return <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-slate-600 dark:border-slate-700 dark:text-slate-300">{emptyText}</p>;
+    return <EmptyState text={emptyText} />;
   }
 
   return (
-    <ul className="grid gap-4 sm:gap-5 lg:grid-cols-2">
+    <ul className="card space-y-1 p-2 sm:p-3">
       {posts.map((post) => (
-        <PostCard key={post.slug} post={post} />
+        <li key={post.slug}>
+          <PostCard post={post} />
+        </li>
       ))}
     </ul>
   );

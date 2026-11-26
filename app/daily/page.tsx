@@ -12,14 +12,15 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function DailyPage() {
   return (
-    <section className="space-y-7 sm:space-y-8">
+    <section className="space-y-10">
       <PageIntro
         countText={`${dailyItems.length} 条记录`}
-        description="这里会持续更新最近的生活动态、过程思考和小结。"
-        kicker="Daily"
+        description="日子里的一些片段。"
         title="日常生活"
       />
-      <DailyTimeline emptyText="暂时还没有日常记录。" items={dailyItems} />
+      <div className="card p-6 sm:p-8">
+        <DailyTimeline emptyText="暂时还没有日常记录。" items={dailyItems} />
+      </div>
     </section>
   );
 }

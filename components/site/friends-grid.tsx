@@ -13,43 +13,36 @@ export function FriendsGrid({ friends, emptyText }: FriendsGridProps) {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2">
       {friends.map((friend) => (
-        <li key={friend.id} className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-950/95">
-          <div className="mb-3 flex items-center gap-3">
+        <li key={friend.id}>
+          <a
+            className="card card-hover group flex h-full gap-4 p-5 no-underline"
+            href={friend.url}
+            rel="noreferrer noopener"
+            target="_blank"
+          >
             {friend.avatar ? (
               <Image
                 alt={`${friend.name} avatar`}
-                className="h-10 w-10 rounded-full border border-slate-200 object-cover dark:border-slate-700"
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
                 height={40}
                 src={friend.avatar}
                 unoptimized
                 width={40}
               />
             ) : (
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-slate-100 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--accent-soft)] text-[15px] text-[color:var(--accent)]">
                 {friend.name.slice(0, 1)}
               </span>
             )}
-            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">{friend.name}</h2>
-          </div>
-          <p className="text-sm leading-7 text-slate-700 dark:text-slate-300">{friend.description}</p>
-          {friend.tags && friend.tags.length > 0 ? (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {friend.tags.map((tag) => (
-                <span key={tag} className="rounded-full border border-slate-300 bg-slate-50 px-2.5 py-0.5 text-xs dark:border-slate-700 dark:bg-slate-900">
-                  {tag}
-                </span>
-              ))}
+            <div className="min-w-0">
+              <h2 className="text-[17px] font-semibold leading-snug text-[color:var(--text)] transition-colors group-hover:text-[color:var(--accent)]">{friend.name}</h2>
+              <p className="mt-1 text-sm leading-6 text-[color:var(--muted)]">{friend.description}</p>
+              {friend.tags && friend.tags.length > 0 ? (
+                <p className="mt-2 text-xs text-[color:var(--muted)] opacity-80">{friend.tags.map((tag) => `#${tag}`).join("  ")}</p>
+              ) : null}
             </div>
-          ) : null}
-          <a
-            className="mt-4 inline-flex text-sm font-medium no-underline hover:underline"
-            href={friend.url}
-            rel="noreferrer noopener"
-            target="_blank"
-          >
-            访问站点
           </a>
         </li>
       ))}

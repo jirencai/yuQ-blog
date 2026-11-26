@@ -231,6 +231,25 @@ export function extractTocEntries(content: string): TocEntry[] {
   return entries;
 }
 
+const MIN_TOC_ENTRIES = 5;
+const MAX_TOC_ENTRIES = 14;
+
+// A short article reads fine without a table of contents, and a long one with
+// many subsections keeps only its h2 headings so the rail stays scannable.
+export function selectTocEntries(entries: TocEntry[]): TocEntry[] {
+  if (entries.length < MIN_TOC_ENTRIES) {
+    return [];
+  }
+
+  const hasChildHeadings = entries.some((entry) => entry.level === 3);
+
+  if (hasChildHeadings && entries.length > MAX_TOC_ENTRIES) {
+    return entries.filter((entry) => entry.level === 2);
+  }
+
+  return entries;
+}
+
 export function estimateReadingTimeMinutes(content: string): number {
   const words = extractWords(content).length;
   return Math.max(1, Math.ceil(words / 220));

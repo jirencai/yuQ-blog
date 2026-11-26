@@ -1,60 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { isSectionVisible } from "@/lib/site/sections";
 
 const navItems = [
   { href: "/", label: "首页" },
-  { href: "/blog", label: "博客" },
-  { href: "/about", label: "关于" }
-];
-
-const exploreItems = [
+  { href: "/blog", label: "文章" },
   { href: "/daily", label: "日常" },
   { href: "/friends", label: "友链" },
-  { href: "/portal", label: "传送门" }
-];
+  { href: "/portal", label: "传送门" },
+  { href: "/about", label: "关于" }
+].filter((item) => isSectionVisible(item.href));
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const [isMobileExploreOpen, setIsMobileExploreOpen] = useState(false);
-  const [isDesktopExploreOpen, setIsDesktopExploreOpen] = useState(false);
-  const desktopExploreRef = useRef<HTMLDivElement>(null);
-
-  const navButtonClass = useMemo(
-    () =>
-      "rounded-full px-3 py-1 no-underline transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100",
-    []
-  );
 
   useEffect(() => {
-    function onPointerDown(event: MouseEvent) {
-      if (!desktopExploreRef.current) {
-        return;
-      }
-
-      if (!desktopExploreRef.current.contains(event.target as Node)) {
-        setIsDesktopExploreOpen(false);
-      }
-    }
-
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setIsDesktopExploreOpen(false);
-        setIsMobileExploreOpen(false);
         setIsMobileNavOpen(false);
       }
     }
 
-    document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
   function isActivePath(href: string): boolean {
@@ -65,120 +38,57 @@ export function SiteHeader() {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  const desktopExploreActive = exploreItems.some((item) => isActivePath(item.href));
-
-  function closeAllMenus() {
-    setIsMobileNavOpen(false);
-    setIsMobileExploreOpen(false);
-    setIsDesktopExploreOpen(false);
+  function navLinkClass(href: string): string {
+    return isActivePath(href)
+      ? "text-[color:var(--text)] underline decoration-[color:var(--accent)] decoration-1 underline-offset-[6px]"
+      : "text-[color:var(--muted)] hover:text-[color:var(--text)]";
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[color:var(--bg)]/90 backdrop-blur-xl dark:border-slate-800/80">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link className="no-underline" href="/">
-          <span className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-300 bg-white text-xs dark:border-slate-700 dark:bg-slate-900">yQ</span>
-            yuQ Blog
-          </span>
+    <header className="sticky top-0 z-20 border-b border-[color:var(--border)] bg-[color-mix(in_srgb,var(--bg)_90%,transparent)]">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <Link className="text-xl font-semibold tracking-[0.06em] text-[color:var(--text)] no-underline" href="/" onClick={() => setIsMobileNavOpen(false)}>
+          yuQ
         </Link>
 
-        <div className="hidden items-center gap-3 sm:flex">
-          <nav className="flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/80 px-2 py-1 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900/80">
+        <div className="hidden items-center gap-6 sm:flex">
+          <nav className="flex items-center gap-5 text-[15px]">
             {navItems.map((item) => (
-              <Link
-                className={`${navButtonClass} ${isActivePath(item.href) ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100" : ""}`}
-                href={item.href}
-                key={item.href}
-                onClick={closeAllMenus}
-              >
+              <Link className={`no-underline transition-colors ${navLinkClass(item.href)}`} href={item.href} key={item.href}>
                 {item.label}
               </Link>
             ))}
-            <div className="relative" ref={desktopExploreRef}>
-              <button
-                aria-expanded={isDesktopExploreOpen}
-                aria-haspopup="menu"
-                className={`${navButtonClass} ${desktopExploreActive ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100" : ""}`}
-                onClick={() => setIsDesktopExploreOpen((prev) => !prev)}
-                type="button"
-              >
-                Explore
-              </button>
-              {isDesktopExploreOpen ? (
-                <div className="absolute right-0 top-11 z-30 w-40 rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900" role="menu">
-                  {exploreItems.map((item) => (
-                    <Link
-                      className={`block rounded-lg px-3 py-2 text-sm no-underline transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 ${isActivePath(item.href) ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100" : ""}`}
-                      href={item.href}
-                      key={item.href}
-                      onClick={closeAllMenus}
-                      role="menuitem"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-            </div>
           </nav>
           <ThemeToggle />
         </div>
 
-        <div className="flex items-center gap-2 sm:hidden">
+        <div className="flex items-center gap-3 sm:hidden">
           <ThemeToggle />
           <button
             aria-controls="mobile-nav-panel"
             aria-expanded={isMobileNavOpen}
-            className="rounded-full border border-slate-300 bg-white/90 px-3 py-1 text-sm font-medium text-slate-700 transition hover:border-sky-500 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-sky-500 dark:hover:bg-slate-800"
+            className="text-[15px] text-[color:var(--muted)] transition-colors hover:text-[color:var(--text)]"
             onClick={() => setIsMobileNavOpen((prev) => !prev)}
             type="button"
           >
-            菜单
+            {isMobileNavOpen ? "收起" : "目录"}
           </button>
         </div>
       </div>
 
       {isMobileNavOpen ? (
-        <div className="border-t border-slate-200/80 px-4 pb-3 pt-3 sm:hidden dark:border-slate-800/80" id="mobile-nav-panel">
-          <nav className="space-y-1 rounded-2xl border border-slate-200/90 bg-white/85 p-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900/80">
-            {navItems.map((item) => (
-              <Link
-                className={`block rounded-xl px-3 py-2 no-underline transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 ${isActivePath(item.href) ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100" : ""}`}
-                href={item.href}
-                key={item.href}
-                onClick={closeAllMenus}
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/80">
-              <button
-                aria-expanded={isMobileExploreOpen}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-                onClick={() => setIsMobileExploreOpen((prev) => !prev)}
-                type="button"
-              >
-                Explore
-                <span>{isMobileExploreOpen ? "-" : "+"}</span>
-              </button>
-              {isMobileExploreOpen ? (
-                <div className="space-y-1 px-2 pb-2">
-                  {exploreItems.map((item) => (
-                    <Link
-                      className={`block rounded-lg px-3 py-2 text-sm no-underline transition hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 ${isActivePath(item.href) ? "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100" : ""}`}
-                      href={item.href}
-                      key={item.href}
-                      onClick={closeAllMenus}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          </nav>
-        </div>
+        <nav className="mx-auto grid max-w-3xl grid-cols-3 gap-y-3 border-t border-[color:var(--border)] px-4 py-4 text-[15px] sm:hidden" id="mobile-nav-panel">
+          {navItems.map((item) => (
+            <Link
+              className={`no-underline transition-colors ${navLinkClass(item.href)}`}
+              href={item.href}
+              key={item.href}
+              onClick={() => setIsMobileNavOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       ) : null}
     </header>
   );

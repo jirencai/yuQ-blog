@@ -1,46 +1,37 @@
 import Link from "next/link";
 import type { DailyItem } from "@/lib/site/types";
 import { EmptyState } from "@/components/site/empty-state";
+import { formatLongDate } from "@/lib/site/date";
 
 type DailyTimelineProps = {
   items: DailyItem[];
   emptyText: string;
 };
 
-function formatDate(date: string): string {
-  const parsed = new Date(`${date}T00:00:00Z`);
-
-  if (Number.isNaN(parsed.getTime())) {
-    return date;
-  }
-
-  return new Intl.DateTimeFormat("zh-CN", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    timeZone: "UTC"
-  }).format(parsed);
-}
-
+// A thin line down the left with a hollow dot per day, like entries in a diary.
 export function DailyTimeline({ items, emptyText }: DailyTimelineProps) {
   if (items.length === 0) {
     return <EmptyState text={emptyText} />;
   }
 
   return (
-    <ol className="space-y-3">
+    <ol className="ml-1 space-y-9 border-l border-[color:var(--border)]">
       {items.map((item) => (
-        <li key={item.id} className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950/95 sm:p-5">
-          <div className="space-y-2">
-            <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">{formatDate(item.date)}</p>
-            <h3 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">{item.title}</h3>
-            <p className="text-sm leading-7 text-slate-700 dark:text-slate-300">{item.summary}</p>
-            {item.href ? (
-              <Link className="inline-flex text-sm font-medium no-underline hover:underline" href={item.href}>
-                查看相关内容
-              </Link>
-            ) : null}
-          </div>
+        <li key={item.id} className="relative pl-7">
+          <span
+            aria-hidden="true"
+            className="absolute -left-[5px] top-[7px] h-[9px] w-[9px] rounded-full border border-[color:var(--accent)] bg-[color:var(--bg)]"
+          />
+          <time className="text-sm text-[color:var(--muted)]" dateTime={item.date}>
+            {formatLongDate(item.date)}
+          </time>
+          <h3 className="mt-1 text-lg font-semibold leading-snug text-[color:var(--text)]">{item.title}</h3>
+          <p className="mt-1.5 text-[15px] leading-7 text-[color:var(--muted)]">{item.summary}</p>
+          {item.href ? (
+            <Link className="quiet-link mt-2 inline-block" href={item.href}>
+              去看那篇文章 →
+            </Link>
+          ) : null}
         </li>
       ))}
     </ol>
